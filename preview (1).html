@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAOKO — Acceso privado</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal:    #4AABA8;
+    --teal-d:  #2E8A87;
+    --sand:    #F5F0E8;
+    --sand-d:  #EAE3D5;
+    --dark:    #1A1A1A;
+    --mid:     #555;
+    --light:   #999;
+    --white:   #FFFFFF;
+    --radius:  16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--sand);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+
+  /* Background texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 0%, rgba(74,171,168,.12), transparent),
+      radial-gradient(ellipse 60% 80% at 80% 100%, rgba(74,171,168,.08), transparent);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .card {
+    position: relative;
+    z-index: 1;
+    background: var(--white);
+    border-radius: 24px;
+    width: 100%;
+    max-width: 480px;
+    overflow: hidden;
+    box-shadow: 0 24px 80px rgba(0,0,0,.10), 0 4px 16px rgba(0,0,0,.06);
+  }
+
+  /* Header */
+  .header {
+    background: var(--teal);
+    padding: 36px 32px 28px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3Ccircle cx='30' cy='30' r='10'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: 38px;
+    letter-spacing: 0.18em;
+    color: var(--white);
+    line-height: 1;
+    position: relative;
+  }
+
+  .header-sub {
+    font-size: 10px;
+    letter-spacing: 0.30em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,.70);
+    margin-top: 6px;
+    position: relative;
+  }
+
+  .header-divider {
+    width: 32px;
+    height: 1px;
+    background: rgba(255,255,255,.35);
+    margin: 14px auto;
+    position: relative;
+  }
+
+  .header-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-weight: 300;
+    color: var(--white);
+    line-height: 1.4;
+    position: relative;
+  }
+
+  .header-desc {
+    font-size: 12px;
+    color: rgba(255,255,255,.72);
+    margin-top: 6px;
+    line-height: 1.5;
+    position: relative;
+  }
+
+  /* Progress */
+  .progress-bar {
+    height: 3px;
+    background: var(--sand-d);
+    position: relative;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--teal);
+    transition: width 0.4s cubic-bezier(.4,0,.2,1);
+    width: 16.6%;
+  }
+
+  /* Body */
+  .body {
+    padding: 32px;
+  }
+
+  .step { display: none; }
+  .step.active { display: block; animation: fadeUp .3s ease; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .step-label {
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 8px;
+  }
+
+  .step-question {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    font-weight: 400;
+    color: var(--dark);
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+
+  .step-hint {
+    font-size: 12px;
+    color: var(--light);
+    margin-bottom: 24px;
+  }
+
+  /* Inputs */
+  input[type="text"],
+  input[type="tel"],
+  input[type="email"] {
+    width: 100%;
+    border: 1.5px solid #E0D9CE;
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--dark);
+    background: var(--sand);
+    outline: none;
+    transition: border-color .2s, background .2s;
+  }
+
+  input[type="text"]:focus,
+  input[type="tel"]:focus,
+  input[type="email"]:focus {
+    border-color: var(--teal);
+    background: var(--white);
+  }
+
+  input::placeholder { color: var(--light); }
+
+  /* Option cards */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .options.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 16px;
+    border: 1.5px solid #E0D9CE;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all .2s;
+    background: var(--sand);
+    user-select: none;
+  }
+
+  .option:hover { border-color: var(--teal); background: rgba(74,171,168,.06); }
+
+  .option.selected {
+    border-color: var(--teal);
+    background: rgba(74,171,168,.10);
+  }
+
+  .option input { display: none; }
+
+  .option-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid #C5BDB0;
+    flex-shrink: 0;
+    transition: all .2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .option.selected .option-dot {
+    border-color: var(--teal);
+    background: var(--teal);
+  }
+
+  .option.selected .option-dot::after {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: white;
+  }
+
+  .option-check {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    border: 1.5px solid #C5BDB0;
+    flex-shrink: 0;
+    transition: all .2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .option.selected .option-check {
+    border-color: var(--teal);
+    background: var(--teal);
+  }
+
+  .option.selected .option-check::after {
+    content: '✓';
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .option-label {
+    font-size: 14px;
+    color: var(--dark);
+    line-height: 1.3;
+  }
+
+
+  .option-content { display: flex; flex-direction: column; gap: 3px; }
+  .option-desc {
+    font-size: 11px;
+    color: var(--light);
+    line-height: 1.35;
+  }
+  .option.selected .option-desc { color: var(--teal-d); opacity: .82; }
+
+  /* Nav */
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 28px;
+    gap: 12px;
+  }
+
+  .btn-back {
+    background: none;
+    border: 1.5px solid #E0D9CE;
+    border-radius: 50px;
+    padding: 12px 22px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--mid);
+    cursor: pointer;
+    transition: all .2s;
+  }
+
+  .btn-back:hover { border-color: var(--teal); color: var(--teal); }
+
+  .btn-next {
+    flex: 1;
+    background: var(--dark);
+    border: none;
+    border-radius: 50px;
+    padding: 14px 28px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--white);
+    cursor: pointer;
+    transition: all .2s;
+    letter-spacing: 0.04em;
+  }
+
+  .btn-next:hover { background: var(--teal); }
+  .btn-next:disabled { opacity: .45; cursor: not-allowed; }
+
+  .btn-submit {
+    width: 100%;
+    background: var(--teal);
+    border: none;
+    border-radius: 50px;
+    padding: 16px 28px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--white);
+    cursor: pointer;
+    transition: all .2s;
+    margin-top: 28px;
+    letter-spacing: 0.04em;
+  }
+
+  .btn-submit:hover { background: var(--teal-d); transform: translateY(-1px); }
+  .btn-submit:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+
+  /* Success */
+  .success {
+    display: none;
+    text-align: center;
+    padding: 48px 32px;
+    animation: fadeUp .4s ease;
+  }
+
+  .success.show { display: block; }
+
+  .success-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: rgba(74,171,168,.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 28px;
+  }
+
+  .success-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    font-weight: 400;
+    color: var(--dark);
+    margin-bottom: 10px;
+  }
+
+  .success-text {
+    font-size: 14px;
+    color: var(--mid);
+    line-height: 1.6;
+    max-width: 280px;
+    margin: 0 auto;
+  }
+
+  .success-badge {
+    display: inline-block;
+    margin-top: 20px;
+    background: rgba(74,171,168,.10);
+    border: 1px solid rgba(74,171,168,.25);
+    border-radius: 50px;
+    padding: 8px 20px;
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--teal-d);
+  }
+
+
+  /* Success actions */
+  .success-actions {
+    margin-top: 28px;
+    display: grid;
+    gap: 12px;
+  }
+
+  .success-action {
+    display: block;
+    width: 100%;
+    text-decoration: none;
+    text-align: center;
+    border-radius: 50px;
+    padding: 16px 24px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    transition: all .2s ease;
+    cursor: pointer;
+  }
+
+  .success-action.primary {
+    background: var(--dark);
+    color: var(--white);
+    border: 1.5px solid var(--dark);
+  }
+
+  .success-action.primary:hover {
+    background: var(--teal);
+    border-color: var(--teal);
+    transform: translateY(-1px);
+  }
+
+  .success-action.secondary {
+    background: transparent;
+    color: var(--teal-d);
+    border: 1.5px solid var(--teal);
+  }
+
+  .success-action.secondary:hover {
+    background: rgba(74,171,168,.08);
+    transform: translateY(-1px);
+  }
+
+  /* Error */
+  .error-msg {
+    font-size: 12px;
+    color: #E07A5F;
+    margin-top: 8px;
+    display: none;
+  }
+
+  .loading { opacity: .7; pointer-events: none; }
+</style>
+</head>
+<body>
+
+<div class="card">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">SAOKO</div>
+    <div class="header-sub">Experiencias curadas · Guadalajara</div>
+    <div class="header-divider"></div>
+    <div class="header-title">Acceso privado</div>
+    <div class="header-desc">Déjanos tu vibe y te mandamos acceso anticipado, cupos y recomendaciones.</div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-bar">
+    <div class="progress-fill" id="progress"></div>
+  </div>
+
+  <!-- Form -->
+  <div class="body">
+
+    <!-- STEP 1: Nombre -->
+    <div class="step active" id="step-1">
+      <div class="step-label">1 de 6</div>
+      <div class="step-question">¿Cómo te llamas?</div>
+      <div class="step-hint">Escribe tu nombre completo</div>
+      <input type="text" id="nombre" placeholder="Tu nombre..." autocomplete="off">
+      <div class="error-msg" id="err-1">Por favor ingresa tu nombre.</div>
+      <div class="nav">
+        <button class="btn-next" onclick="next(1)">Siguiente →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: Contacto -->
+    <div class="step" id="step-2">
+      <div class="step-label">2 de 6</div>
+      <div class="step-question">¿Dónde te mandamos el acceso?</div>
+      <div class="step-hint">WhatsApp es ideal para enterarte primero. Si prefieres, también puedes dejar tu correo.</div>
+      <input type="tel" id="whatsapp" placeholder="WhatsApp — solo números" autocomplete="off" inputmode="numeric" pattern="[0-9]*" maxlength="15">
+      <input type="email" id="email" placeholder="Correo — opcional" autocomplete="off" style="margin-top:12px;">
+      <div class="error-msg" id="err-2">Déjanos al menos WhatsApp o correo para poder mandarte el acceso.</div>
+      <div class="nav">
+        <button class="btn-back" onclick="back(2)">← Atrás</button>
+        <button class="btn-next" onclick="next(2)">Siguiente →</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: Instagram -->
+    <div class="step" id="step-3">
+      <div class="step-label">3 de 6</div>
+      <div class="step-question">¿Tu Instagram?</div>
+      <div class="step-hint">Opcional. Nos ayuda a mandarte previews, recaps y acceso por DM si eres más de Instagram.</div>
+      <input type="text" id="instagram" placeholder="@usuario — opcional" autocomplete="off">
+      <div class="error-msg" id="err-3"></div>
+      <div class="nav">
+        <button class="btn-back" onclick="back(3)">← Atrás</button>
+        <button class="btn-next" onclick="next(3)">Siguiente →</button>
+      </div>
+    </div>
+
+    <!-- STEP 4: Experiencia -->
+    <div class="step" id="step-4">
+      <div class="step-label">4 de 6</div>
+      <div class="step-question">¿Qué experiencias te interesan?</div>
+      <div class="step-hint">Puedes seleccionar más de una opción</div>
+      <div class="options" id="exp-options">
+        <label class="option">
+          <input type="checkbox" name="experiencia" value="Wellness Social">
+          <span class="option-check"></span>
+          <span class="option-content"><span class="option-label">Wellness Social</span><span class="option-desc">Bienestar · conexión · mañana tranquila</span></span>
+        </label>
+        <label class="option">
+          <input type="checkbox" name="experiencia" value="Spa Date Experience">
+          <span class="option-check"></span>
+          <span class="option-content"><span class="option-label">Spa Date Experience</span><span class="option-desc">Relax · pareja · reset</span></span>
+        </label>
+        <label class="option">
+          <input type="checkbox" name="experiencia" value="Caribbean Coffee Party">
+          <span class="option-check"></span>
+          <span class="option-content"><span class="option-label">Caribbean Coffee Party</span><span class="option-desc">Café · conversación · gente nueva</span></span>
+        </label>
+        <label class="option">
+          <input type="checkbox" name="experiencia" value="Rooftop Social">
+          <span class="option-check"></span>
+          <span class="option-content"><span class="option-label">Rooftop Social</span><span class="option-desc">Cocteles · sunset · buena vibra</span></span>
+        </label>
+        <label class="option">
+          <input type="checkbox" name="experiencia" value="SAOKO Nights">
+          <span class="option-check"></span>
+          <span class="option-content"><span class="option-label">SAOKO Nights</span><span class="option-desc">Música · energía · plan social</span></span>
+        </label>
+        <label class="option">
+          <input type="checkbox" name="experiencia" value="Private Experiences">
+          <span class="option-check"></span>
+          <span class="option-content"><span class="option-label">Private Experiences</span><span class="option-desc">Acceso limitado · experiencias curadas</span></span>
+        </label>
+      </div>
+      <div class="error-msg" id="err-4">Por favor selecciona al menos una experiencia.</div>
+      <div class="nav">
+        <button class="btn-back" onclick="back(4)">← Atrás</button>
+        <button class="btn-next" onclick="next(4)">Siguiente →</button>
+      </div>
+    </div>
+
+    <!-- STEP 5: Cómo asistir -->
+    <div class="step" id="step-5">
+      <div class="step-label">5 de 6</div>
+      <div class="step-question">¿Cómo te gustaría asistir?</div>
+      <div class="step-hint">Selecciona una opción</div>
+      <div class="options grid" id="asistir-options">
+        <label class="option">
+          <input type="radio" name="asistir" value="Solo/a">
+          <span class="option-dot"></span>
+          <span class="option-label">Solo/a</span>
+        </label>
+        <label class="option">
+          <input type="radio" name="asistir" value="Con pareja">
+          <span class="option-dot"></span>
+          <span class="option-label">Con pareja</span>
+        </label>
+        <label class="option">
+          <input type="radio" name="asistir" value="Con amigos">
+          <span class="option-dot"></span>
+          <span class="option-label">Con amigos</span>
+        </label>
+        <label class="option">
+          <input type="radio" name="asistir" value="Quiero conocer gente">
+          <span class="option-dot"></span>
+          <span class="option-label">Quiero conocer gente</span>
+        </label>
+      </div>
+      <div class="error-msg" id="err-5">Por favor selecciona una opción.</div>
+      <div class="nav">
+        <button class="btn-back" onclick="back(5)">← Atrás</button>
+        <button class="btn-next" onclick="next(5)">Siguiente →</button>
+      </div>
+    </div>
+
+    <!-- STEP 6: Qué buscas -->
+    <div class="step" id="step-6">
+      <div class="step-label">6 de 6</div>
+      <div class="step-question">¿Qué buscas en la experiencia?</div>
+      <div class="step-hint">Selecciona todas las que apliquen</div>
+      <div class="options grid" id="busca-options">
+        <label class="option">
+          <input type="checkbox" name="busca" value="Relax">
+          <span class="option-check"></span>
+          <span class="option-label">Relax</span>
+        </label>
+        <label class="option">
+          <input type="checkbox" name="busca" value="Networking">
+          <span class="option-check"></span>
+          <span class="option-label">Networking</span>
+        </label>
+        <label class="option">
+          <input type="checkbox" name="busca" value="Social">
+          <span class="option-check"></span>
+          <span class="option-label">Social</span>
+        </label>
+        <label class="option">
+          <input type="checkbox" name="busca" value="Date vibe">
+          <span class="option-check"></span>
+          <span class="option-label">Date vibe</span>
+        </label>
+        <label class="option">
+          <input type="checkbox" name="busca" value="Wellness">
+          <span class="option-check"></span>
+          <span class="option-label">Wellness</span>
+        </label>
+        <label class="option">
+          <input type="checkbox" name="busca" value="Comunidad">
+          <span class="option-check"></span>
+          <span class="option-label">Comunidad</span>
+        </label>
+        <label class="option">
+          <input type="checkbox" name="busca" value="Lifestyle">
+          <span class="option-check"></span>
+          <span class="option-label">Lifestyle</span>
+        </label>
+      </div>
+      <div class="error-msg" id="err-6">Por favor selecciona al menos una opción.</div>
+      <button class="btn-submit" id="submit-btn" onclick="submitForm()">
+        Aplicar a experiencia →
+      </button>
+      <div class="nav" style="justify-content:flex-start; margin-top:12px;">
+        <button class="btn-back" onclick="back(6)">← Atrás</button>
+      </div>
+    </div>
+
+    <!-- SUCCESS -->
+    <div class="success" id="success">
+      <div class="success-icon">✦</div>
+      <div class="success-title">¡Registro recibido!</div>
+      <div class="success-text">
+        Ya tenemos tu solicitud. Con esto podrás recibir acceso anticipado, cupos limitados, recomendaciones según tu vibe y avisos antes de abrir grupos.
+      </div>
+      <div class="success-badge">SAOKO Acceso privado</div>
+
+      <div class="success-actions">
+        <button type="button" class="success-action primary" id="btn-instagram" onclick="goInstagram()">Seguir a @saokolife</button>
+
+        <button type="button" class="success-action secondary" id="btn-landing" onclick="goLanding()">Ver experiencias SAOKO</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // ── PASO ACTUAL ───────────────────────────────────────────────
+  let current = 1;
+  const TOTAL = 6;
+
+  // ── SELECCIÓN VISUAL ──────────────────────────────────────────
+  document.querySelectorAll('.option').forEach(opt => {
+    opt.addEventListener('click', (event) => {
+      event.preventDefault();
+
+      const input = opt.querySelector('input');
+
+      if (input.type === 'radio') {
+        const name = input.name;
+        document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
+          r.checked = false;
+          r.closest('.option').classList.remove('selected');
+        });
+
+        input.checked = true;
+        opt.classList.add('selected');
+        return;
+      }
+
+      if (input.type === 'checkbox') {
+        input.checked = !input.checked;
+        opt.classList.toggle('selected', input.checked);
+      }
+    });
+  });
+
+  // Solo números en WhatsApp
+  const whatsappInput = document.getElementById('whatsapp');
+  if (whatsappInput) {
+    whatsappInput.addEventListener('input', () => {
+      whatsappInput.value = whatsappInput.value.replace(/\D/g, '').slice(0, 15);
+    });
+  }
+
+  // ── VALIDACIÓN ────────────────────────────────────────────────
+  function validate(step) {
+    const err = document.getElementById('err-' + step);
+    if (err) err.style.display = 'none';
+
+    if (step === 1) {
+      const v = document.getElementById('nombre').value.trim();
+      if (!v) { err.style.display = 'block'; return false; }
+    }
+    if (step === 2) {
+      const wa = document.getElementById('whatsapp').value.trim();
+      const email = document.getElementById('email').value.trim();
+
+      if (!wa && !email) {
+        err.textContent = 'Déjanos WhatsApp o correo para poder mandarte el acceso.';
+        err.style.display = 'block';
+        return false;
+      }
+
+      if (wa && !/^\d{8,15}$/.test(wa)) {
+        err.textContent = 'El WhatsApp debe tener solo números. Mínimo 8 dígitos.';
+        err.style.display = 'block';
+        return false;
+      }
+
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        err.textContent = 'Ese correo no se ve válido.';
+        err.style.display = 'block';
+        return false;
+      }
+    }
+    if (step === 3) {
+      return true;
+    }
+    if (step === 4) {
+      const v = document.querySelectorAll('input[name="experiencia"]:checked');
+      if (!v.length) { err.style.display = 'block'; return false; }
+    }
+    if (step === 5) {
+      const v = document.querySelector('input[name="asistir"]:checked');
+      if (!v) { err.style.display = 'block'; return false; }
+    }
+    if (step === 6) {
+      const v = document.querySelectorAll('input[name="busca"]:checked');
+      if (!v.length) { err.style.display = 'block'; return false; }
+    }
+    return true;
+  }
+
+  // ── NAVEGACIÓN ────────────────────────────────────────────────
+  function next(step) {
+    if (!validate(step)) return;
+    document.getElementById('step-' + step).classList.remove('active');
+    current = step + 1;
+    document.getElementById('step-' + current).classList.add('active');
+    updateProgress();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function back(step) {
+    document.getElementById('step-' + step).classList.remove('active');
+    current = step - 1;
+    document.getElementById('step-' + current).classList.add('active');
+    updateProgress();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function updateProgress() {
+    const pct = (current / TOTAL) * 100;
+    document.getElementById('progress').style.width = pct + '%';
+  }
+
+  // ══════════════════════════════════════════════════════════════
+  // CONFIGURACIÓN — edita solo estas dos líneas
+  // ══════════════════════════════════════════════════════════════
+
+  // Tu número de WhatsApp con código de país, sin + ni espacios
+  // Ejemplo México: 5213312345678  |  Ejemplo RD: 18097850526
+  const TU_WHATSAPP = '18097850526';
+
+  // Links oficiales de SAOKO
+  const SAOKO_INSTAGRAM = 'https://www.instagram.com/saokolife/';
+  const SAOKO_LANDING = 'https://saoko-access.tiiny.site/';
+
+  // URL de Google Apps Script. Aquí pegas la URL /exec.
+  // Este script puede guardar datos en Google Sheets y también crear respaldo en Drive.
+  const SHEET_URL = '';
+
+  function goInstagram() {
+    window.location.href = SAOKO_INSTAGRAM;
+  }
+
+  function goLanding() {
+    window.location.href = SAOKO_LANDING;
+  }
+
+
+  // ══════════════════════════════════════════════════════════════
+
+  function generarRecomendacion(experiencia, busca, asistir) {
+    const texto = `${experiencia} ${busca} ${asistir}`.toLowerCase();
+
+    if (texto.includes('wellness') || texto.includes('spa') || texto.includes('relax')) {
+      return 'Recomendar: Spa Experience / Wellness Social';
+    }
+
+    if (texto.includes('networking') || texto.includes('coffee') || texto.includes('comunidad')) {
+      return 'Recomendar: Caribbean Coffee Party / Rooftop Social';
+    }
+
+    if (texto.includes('date') || texto.includes('pareja')) {
+      return 'Recomendar: Spa Date Experience / Art & Wine Date Night';
+    }
+
+    if (texto.includes('social') || texto.includes('nights') || texto.includes('amigos')) {
+      return 'Recomendar: SAOKO Nights / Rooftop Social';
+    }
+
+    return 'Recomendar: enviar opciones según cupos disponibles';
+  }
+
+  async function submitForm() {
+    if (!validate(6)) return;
+
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    btn.textContent = 'Enviando...';
+
+    const busca = [...document.querySelectorAll('input[name="busca"]:checked')]
+      .map(i => i.value).join(', ');
+
+    const nombre      = document.getElementById('nombre').value.trim();
+    const whatsapp    = document.getElementById('whatsapp').value.trim();
+    const email       = document.getElementById('email').value.trim();
+    const instagram   = document.getElementById('instagram').value.trim();
+    const experiencia = [...document.querySelectorAll('input[name="experiencia"]:checked')]
+      .map(i => i.value).join(', ');
+    const asistir     = document.querySelector('input[name="asistir"]:checked')?.value || '';
+    const fecha       = new Date().toLocaleString('es-MX', { timeZone: 'America/Mexico_City' });
+
+    const params = new URLSearchParams(window.location.search);
+    const fuente = params.get('source') || params.get('utm_source') || document.referrer || 'Direct';
+    const pagina = window.location.href;
+
+    const recomendacion = generarRecomendacion(experiencia, busca, asistir);
+
+    const data = {
+      nombre,
+      whatsapp,
+      instagram,
+      email,
+      experiencia,
+      asistir,
+      busca,
+      recomendacion,
+      fecha,
+      fuente,
+      pagina
+    };
+
+    // 1. Intentar enviar a Google Sheets si hay URL configurada
+    if (SHEET_URL) {
+      try {
+        await fetch(SHEET_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+      } catch (e) {
+        // Si falla Sheets, el WhatsApp sirve de respaldo
+        console.log('Sheets error, usando WhatsApp como respaldo');
+      }
+    }
+
+    // 2. Siempre abrir WhatsApp con los datos del lead
+    const msg =
+      `🌴 *Nueva solicitud SAOKO*\n\n` +
+      `👤 *Nombre:* ${nombre}\n` +
+      `📱 *WhatsApp:* ${whatsapp || 'No dejó'}\n` +
+      `📸 *Instagram:* ${instagram || 'No dejó'}\n` +
+      `✉️ *Correo:* ${email || 'No dejó'}\n` +
+      `✨ *Experiencias:* ${experiencia}\n` +
+      `👥 *Asistir:* ${asistir}\n` +
+      `🎯 *Busca:* ${busca}\n` +
+      `🧠 *Recomendación:* ${recomendacion}\n` +
+      `📅 *Fecha:* ${fecha}\n` +
+      `🔗 *Fuente:* ${fuente}`;
+
+    const waUrl = `https://wa.me/${TU_WHATSAPP}?text=${encodeURIComponent(msg)}`;
+
+    // Pequeño delay para que el usuario vea "Enviando..." antes de abrir WA
+    setTimeout(() => {
+      window.open(waUrl, '_blank');
+
+      // Mostrar pantalla de éxito
+      document.getElementById('step-6').classList.remove('active');
+      document.getElementById('success').classList.add('show');
+      document.getElementById('progress').style.width = '100%';
+    }, 600);
+  }
+
+  // Enter key support
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && current < 6) {
+      const btn = document.querySelector('#step-' + current + ' .btn-next');
+      if (btn) btn.click();
+    }
+  });
+</script>
+
+<!--
+════════════════════════════════════════════════════════════════
+  GUÍA COMPLETA — CÓMO PONER ESTO A FUNCIONAR
+  (lee esto una sola vez, son 3 partes)
+════════════════════════════════════════════════════════════════
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PARTE 1 — CONFIGURA TU NÚMERO DE WHATSAPP (5 minutos)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  1. Abre este archivo HTML en cualquier editor de texto
+     (Notepad en Windows, TextEdit en Mac, o VS Code)
+
+  2. Busca esta línea:
+     const TU_WHATSAPP = '5213312345678';
+
+  3. Reemplaza el número con el tuyo:
+     - Si tu número es +52 33 1234 5678  →  pon  5213312345678
+     - Si tu número es +1 809 785 0526   →  pon  18097850526
+     (sin +, sin espacios, con código de país al inicio)
+
+  4. Guarda el archivo.
+
+  Listo. Ahora cuando alguien llene el form y presione el botón,
+  se abrirá WhatsApp con todos sus datos listos para enviarte.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PARTE 2 — SUBE EL FORMULARIO A INTERNET (10 minutos)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Opción más fácil: NETLIFY DROP (100% gratis, sin cuenta)
+
+  1. Ve a:  netlify.com/drop
+  2. Arrastra el archivo saoko_form.html a la pantalla
+  3. Espera 10 segundos
+  4. Te da una URL tipo:  https://algo-bonito-123.netlify.app
+  5. Esa URL es la que pones en tu Linktree de SAOKO
+
+  Opción alternativa: TIINY.SITE
+  1. Ve a:  tiiny.site
+  2. Sube el archivo
+  3. Te da URL instantánea
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PARTE 3 — CONECTA GOOGLE SHEETS (CRM) — opcional pero recomendado
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Así cada lead queda guardado automáticamente en una hoja,
+  además de llegar por WhatsApp.
+
+  PASO A — Crea tu hoja de Google Sheets
+  1. Ve a sheets.google.com
+  2. Crea una hoja nueva
+  3. En la fila 1 escribe estos encabezados (uno por columna):
+     Fecha | Nombre | WhatsApp | Instagram | Correo | Experiencia | Asistir | Busca | Recomendación IA | Fuente | Página | Estado | Notas
+
+  PASO B — Crea el script que recibe los datos
+  1. En la hoja de Sheets: clic en "Extensiones" (menú arriba)
+  2. Clic en "Apps Script"
+  3. Borra TODO el texto que hay en el editor
+  4. Pega exactamente esto:
+
+     const DRIVE_FOLDER_ID = 'PEGA_AQUI_EL_ID_DE_TU_CARPETA_DRIVE';
+
+     function doPost(e) {
+       const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+       const data = JSON.parse(e.postData.contents);
+
+       sheet.appendRow([
+         data.fecha || new Date(),
+         data.nombre || '',
+         data.whatsapp || '',
+         data.instagram || '',
+         data.email || '',
+         data.experiencia || '',
+         data.asistir || '',
+         data.busca || '',
+         data.recomendacion || '',
+         data.fuente || 'Direct',
+         data.pagina || '',
+         'Nuevo lead',
+         ''
+       ]);
+
+       // Respaldo automático en Drive como archivo JSON
+       if (DRIVE_FOLDER_ID && DRIVE_FOLDER_ID !== 'PEGA_AQUI_EL_ID_DE_TU_CARPETA_DRIVE') {
+         const folder = DriveApp.getFolderById(DRIVE_FOLDER_ID);
+         const safeName = (data.nombre || 'lead').replace(/[^\w\s-]/g, '').trim();
+         const fileName = `${new Date().toISOString()}_${safeName}_SAOKO_lead.json`;
+         folder.createFile(fileName, JSON.stringify(data, null, 2), MimeType.PLAIN_TEXT);
+       }
+
+       return ContentService
+         .createTextOutput(JSON.stringify({ result: 'ok' }))
+         .setMimeType(ContentService.MimeType.JSON);
+     }
+
+  5. Clic en el ícono de guardar (disco)
+  6. Ponle cualquier nombre al proyecto (ej: "SAOKO Form")
+
+  PASO C — Publica el script
+  1. Clic en "Implementar" (botón azul arriba a la derecha)
+  2. Clic en "Nueva implementación"
+  3. En "Tipo": selecciona "Aplicación web"
+  4. En "Ejecutar como": selecciona "Yo (tu@email.com)"
+  5. En "Quién tiene acceso": selecciona "Cualquier persona"
+  6. Clic en "Implementar"
+  7. Google te pide permiso → clic en "Autorizar acceso"
+  8. Selecciona tu cuenta de Google
+  9. Clic en "Permitir" (aunque diga "aplicación no verificada")
+  10. Copia la URL que aparece — se ve así:
+      https://script.google.com/macros/s/XXXX.../exec
+
+  PASO D — Pega la URL en el formulario
+  1. Abre saoko_form.html en un editor de texto
+  2. Busca esta línea:
+     const SHEET_URL = '';
+
+  function goInstagram() {
+    window.location.href = SAOKO_INSTAGRAM;
+  }
+
+  function goLanding() {
+    window.location.href = SAOKO_LANDING;
+  }
+
+  3. Pégala dentro de las comillas:
+     const SHEET_URL = 'https://script.google.com/macros/s/XXXX.../exec';
+  4. Guarda y vuelve a subir el archivo a Netlify
+
+  ✅ Listo. Ahora cada lead llega por WhatsApp Y queda en tu Sheet.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  CUSTOMER JOURNEY RECOMENDADO — SAOKO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  1. Instagram Bio:
+     - Botón: Request Access
+     - Link: este formulario o landing principal
+
+  2. QR en flyer / spa / venue:
+     - Si quieres que entiendan la marca: manda a la landing
+     - Si quieres capturar rápido: manda directo a este form
+
+  3. WhatsApp:
+     - Cuando alguien pregunte "¿qué es SAOKO?"
+     - Mándale: https://saoko-access.tiiny.site
+
+  4. Después del registro:
+     - Botón 1: Seguir a @saokolife
+     - Botón 2: Ver experiencias SAOKO
+     - Tú recibes el lead por WhatsApp
+     - El lead queda guardado en Sheets y respaldado en Drive
+
+  5. Cuando una experiencia tenga demanda:
+     - Filtras en Sheets por experiencia
+     - Abres grupo de WhatsApp
+     - Confirmas fecha
+     - Lanzas preventa / RSVP
+
+════════════════════════════════════════════════════════════════
+-->
+
+</body>
+</html>
